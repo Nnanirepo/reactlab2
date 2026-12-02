@@ -1,0 +1,31 @@
+const express = require('express');
+const router = express.Router();
+const {
+  getCategories,
+  createReport,
+  getReports,
+  getNearbyReports,
+  getMyReports,
+  getReportById,
+  updateReport,
+  markReunited,
+  deleteReport,
+  flagReport,
+} = require('../controllers/petController');
+const { protect, optionalAuth } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+
+router.get('/categories', getCategories);
+router.get('/nearby', optionalAuth, getNearbyReports);
+router.get('/my-reports', protect, getMyReports);
+
+router.get('/', optionalAuth, getReports);
+router.post('/', protect, upload.array('images', 5), createReport);
+
+router.get('/:id', optionalAuth, getReportById);
+router.put('/:id', protect, upload.array('images', 5), updateReport);
+router.patch('/:id/reunited', protect, markReunited);
+router.delete('/:id', protect, deleteReport);
+router.post('/:id/flag', flagReport);
+
+module.exports = router;
