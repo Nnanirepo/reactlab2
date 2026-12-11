@@ -138,9 +138,10 @@ const petReportSchema = new mongoose.Schema(
     },
     contactNumber: {
       type: String,
+      required: [true, 'Contact number is required'],
       trim: true,
+      minlength: [7, 'Please enter a valid contact number'],
       maxlength: [20, 'Contact number cannot exceed 20 characters'],
-      default: '',
     },
     contactVisibility: {
       type: String,

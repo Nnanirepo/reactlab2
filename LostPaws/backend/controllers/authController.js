@@ -51,7 +51,7 @@ const register = async (req, res, next) => {
 
     const token = signToken(user._id);
     res.cookie('token', token, COOKIE_OPTIONS);
-    res.status(201).json({ user: formatUser(user) });
+    res.status(201).json({ user: formatUser(user), token });
   } catch (err) {
     next(err);
   }
@@ -77,7 +77,7 @@ const login = async (req, res, next) => {
 
     const token = signToken(user._id);
     res.cookie('token', token, COOKIE_OPTIONS);
-    res.json({ user: formatUser(user) });
+    res.json({ user: formatUser(user), token });
   } catch (err) {
     next(err);
   }

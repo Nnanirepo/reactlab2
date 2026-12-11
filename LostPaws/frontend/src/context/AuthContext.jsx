@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiFetch, setUnauthorizedHandler } from '../api/client';
+import {
+  apiFetch,
+  clearAuthToken,
+  setAuthToken,
+  setUnauthorizedHandler,
+} from '../api/client';
 
 const AuthContext = createContext(null);
 
@@ -43,6 +48,9 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: { email, password },
     });
+    if (data.token) {
+      setAuthToken(data.token);
+    }
     setUser(data.user);
     return data.user;
   };
@@ -52,6 +60,9 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: payload,
     });
+    if (data.token) {
+      setAuthToken(data.token);
+    }
     setUser(data.user);
     return data.user;
   };
@@ -60,6 +71,7 @@ export function AuthProvider({ children }) {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } finally {
+      clearAuthToken();
       setUser(null);
     }
   };

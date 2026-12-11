@@ -167,7 +167,15 @@ export default function PetReportForm({
     if (submitting) return;
     setError('');
 
-    if (!petName.trim() || !colour.trim() || !description.trim() || !address.trim() || !city.trim() || !stateName.trim()) {
+    if (
+      !petName.trim() ||
+      !colour.trim() ||
+      !description.trim() ||
+      !address.trim() ||
+      !city.trim() ||
+      !stateName.trim() ||
+      !contactNumber.trim()
+    ) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -528,11 +536,12 @@ export default function PetReportForm({
         </div>
 
         <div className="field">
-          <label htmlFor="contactNumber">Contact Number (optional)</label>
+          <label htmlFor="contactNumber">Contact Number *</label>
           <input
             id="contactNumber"
             name="contactNumber"
             type="tel"
+            required
             autoComplete="tel"
             placeholder="e.g. 9876543210"
             value={contactNumber}

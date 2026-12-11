@@ -57,6 +57,9 @@ const createReport = async (req, res, next) => {
     if (animalCategory === 'Other Animal' && (!customAnimalName || !String(customAnimalName).trim())) {
       return res.status(400).json({ message: 'Please specify the animal name for Other Animal.' });
     }
+    if (!contactNumber || !String(contactNumber).trim()) {
+      return res.status(400).json({ message: 'Contact number is required.' });
+    }
 
     let uploadedImages = [];
     if (req.files && req.files.length > 0) {
