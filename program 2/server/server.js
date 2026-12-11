@@ -1,17 +1,20 @@
 const express = require("express");
+const path = require("path");
+const fs = require("fs");
 const mongoose = require("mongoose");
 const cors = require("cors");
 require("dotenv").config();
 
 const authRoutes = require("./routes/authRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const contactRoutes = require("./routes/contactRoutes");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
+app.get("/api/health", (req, res) => {
     res.json({
         message: "StudentMart API is running"
     });
@@ -24,6 +27,7 @@ app.use((req, res, next) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/contact", contactRoutes);
 
 // Return JSON for unknown API routes.
 app.use("/api", (req, res) => {
@@ -31,6 +35,21 @@ app.use("/api", (req, res) => {
         message: "API endpoint not found"
     });
 });
+
+// Serve built React frontend in production if dist exists
+const clientDistPath = path.join(__dirname, "..", "client", "dist");
+if (fs.existsSync(clientDistPath)) {
+    app.use(express.static(clientDistPath));
+    app.get("*", (req, res) => {
+        res.sendFile(path.join(clientDistPath, "index.html"));
+    });
+} else {
+    app.get("/", (req, res) => {
+        res.json({
+            message: "StudentMart API is running"
+        });
+    });
+}
 
 const PORT = process.env.PORT || 5002;
 const rawUri = process.env.MONGO_URI || process.env.MONGODB_URI || "";

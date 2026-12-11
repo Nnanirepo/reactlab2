@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../api";
 import "../styles/Dashboard.css";
 
-const API = "http://localhost:5002/api/profile";
+const API = `${API_BASE}/api/profile`;
 
 function Dashboard({ onLogout, onViewProducts }) {
     const [user, setUser] = useState(null);
@@ -203,20 +204,6 @@ function Dashboard({ onLogout, onViewProducts }) {
 
     return (
         <div className="dashboard-page">
-            <nav className="dashboard-navbar">
-                <div className="dashboard-logo">StudentMart</div>
-                <div className="dashboard-nav-actions">
-                    {onViewProducts && (
-                        <button onClick={onViewProducts} className="nav-products-button">
-                            View Products
-                        </button>
-                    )}
-                    <button onClick={onLogout} className="nav-logout-button">
-                        Logout
-                    </button>
-                </div>
-            </nav>
-
             <main className="dashboard-content">
                 <div className="welcome-section">
                     <h1>Welcome, {user.name}! 👋</h1>

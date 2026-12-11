@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE } from "../api";
 import "../styles/Login.css";
 
 function Login({ onLoginSuccess, onRegister }) {
@@ -22,7 +23,7 @@ function Login({ onLoginSuccess, onRegister }) {
 
         try {
             const response = await fetch(
-                "http://localhost:5002/api/auth/login",
+                `${API_BASE}/api/auth/login`,
                 {
                     method: "POST",
                     headers: {
