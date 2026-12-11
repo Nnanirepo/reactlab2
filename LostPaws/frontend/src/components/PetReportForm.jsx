@@ -16,6 +16,7 @@ export default function PetReportForm({
   mode = 'create',
   defaultReportType = 'LOST',
   initialData = null,
+  lockReward = false,
   onSubmitSuccess,
 }) {
   const [categories, setCategories] = useState([]);
@@ -214,7 +215,9 @@ export default function PetReportForm({
     formData.append('longitude', String(lng));
     formData.append('contactNumber', contactNumber.trim());
     formData.append('contactVisibility', contactVisibility);
-    formData.append('reward', reportType === 'LOST' ? reward.trim() : '');
+    if (!lockReward) {
+      formData.append('reward', reportType === 'LOST' ? reward.trim() : '');
+    }
 
     if (mode === 'edit' && removedPublicIds.length > 0) {
       formData.append('removeImagePublicIds', JSON.stringify(removedPublicIds));
@@ -574,10 +577,13 @@ export default function PetReportForm({
               maxLength={80}
               placeholder="e.g. ₹2,000"
               value={reward}
+              disabled={lockReward}
               onChange={(e) => setReward(e.target.value)}
             />
             <span className="field-hint">
-              Optional reward offered as a sign of gratitude if your pet is found.
+              {lockReward
+                ? 'Only the original reporter can change the reward.'
+                : 'Optional reward offered as a sign of gratitude if your pet is found.'}
             </span>
           </div>
         )}

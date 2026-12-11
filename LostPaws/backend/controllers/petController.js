@@ -302,7 +302,8 @@ const updateReport = async (req, res, next) => {
       return res.status(404).json({ message: 'Pet report not found.' });
     }
 
-    if (report.reporter.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    const isOwner = report.reporter.toString() === req.user._id.toString();
+    if (!isOwner && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'You are not authorized to edit this report.' });
     }
 
@@ -325,6 +326,9 @@ const updateReport = async (req, res, next) => {
     ];
 
     for (const field of updatableFields) {
+      if (field === 'reward' && !isOwner) {
+        continue;
+      }
       if (req.body[field] !== undefined) {
         report[field] = typeof req.body[field] === 'string' ? req.body[field].trim() : req.body[field];
       }

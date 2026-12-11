@@ -66,6 +66,7 @@ export default function EditReportPage() {
       <PetReportForm
         mode="edit"
         initialData={report}
+        lockReward={Boolean(user && report.reporter && user._id !== report.reporter._id && user.role === 'admin')}
         onSubmitSuccess={(updated) => navigate(`/pets/${updated._id}`)}
       />
     </div>
