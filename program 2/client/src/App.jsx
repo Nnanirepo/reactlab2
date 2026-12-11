@@ -3,9 +3,11 @@ import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import Contact from "./components/Contact";
+import OrderHistory from "./components/OrderHistory";
 import Register from "./components/Register";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
+import { API_BASE } from "./api";
 
 import "./App.css";
 
@@ -22,6 +24,8 @@ function App() {
     });
     const [cartOpen, setCartOpen] = useState(false);
     const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+    const [checkoutError, setCheckoutError] = useState("");
+    const [placingOrder, setPlacingOrder] = useState(false);
 
     // Load user from localStorage if token exists
     useEffect(() => {
@@ -67,6 +71,7 @@ function App() {
 
     const handleAddToCart = (product) => {
         setCheckoutSuccess(false);
+        setCheckoutError("");
         setCart((prev) => {
             const existing = prev.find((item) => item.id === product.id);
             if (existing) {
@@ -94,14 +99,47 @@ function App() {
         setCart((prev) => prev.filter((item) => item.id !== id));
     };
 
-    const handleCheckout = () => {
-        if (!user) {
+    const handleCheckout = async () => {
+        const token = localStorage.getItem("token");
+        if (!user || !token) {
             setCartOpen(false);
             setPage("login");
             return;
         }
-        setCheckoutSuccess(true);
-        setCart([]);
+
+        setPlacingOrder(true);
+        setCheckoutError("");
+
+        try {
+            const res = await fetch(`${API_BASE}/api/orders`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ items: cart })
+            });
+
+            const data = await res.json();
+
+            if (res.status === 401) {
+                handleLogout();
+                setCartOpen(false);
+                setPage("login");
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error(data.message || "Unable to place order");
+            }
+
+            setCheckoutSuccess(true);
+            setCart([]);
+        } catch (err) {
+            setCheckoutError(err.message || "Unable to place order");
+        } finally {
+            setPlacingOrder(false);
+        }
     };
 
     const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -131,6 +169,13 @@ function App() {
                     <Home
                         mode="shopping"
                         onAddToCart={handleAddToCart}
+                    />
+                )}
+
+                {page === "orders" && (
+                    <OrderHistory
+                        onShopNow={() => setPage("shopping")}
+                        onLogout={handleLogout}
                     />
                 )}
 
@@ -164,6 +209,7 @@ function App() {
                     <div className="footer-links">
                         <button onClick={() => setPage("home")}>Home</button>
                         <button onClick={() => setPage("shopping")}>Shopping</button>
+                        {user && <button onClick={() => setPage("orders")}>Orders</button>}
                         <button onClick={() => setPage("contact")}>Contact</button>
                     </div>
                 </div>
@@ -189,7 +235,31 @@ function App() {
                         <div className="cart-items">
                             {checkoutSuccess && (
                                 <div className="checkout-msg">
-                                    ✓ Order placed successfully! Thank you for shopping with StudentMart.
+                                    <p>✓ Order placed and saved to your Order History!</p>
+                                    <button
+                                        onClick={() => {
+                                            setCartOpen(false);
+                                            setPage("orders");
+                                        }}
+                                        style={{
+                                            marginTop: "8px",
+                                            padding: "7px 14px",
+                                            border: "none",
+                                            borderRadius: "6px",
+                                            background: "#16a34a",
+                                            color: "#ffffff",
+                                            fontWeight: "700",
+                                            cursor: "pointer"
+                                        }}
+                                    >
+                                        View Order History →
+                                    </button>
+                                </div>
+                            )}
+
+                            {checkoutError && (
+                                <div style={{ background: "#fef2f2", color: "#991b1b", padding: "10px 14px", borderRadius: "8px", fontSize: "13px", fontWeight: "600" }}>
+                                    {checkoutError}
                                 </div>
                             )}
 
@@ -229,8 +299,16 @@ function App() {
                                     <span>Subtotal</span>
                                     <span>₹{cartTotal.toLocaleString("en-IN")}</span>
                                 </div>
-                                <button className="checkout-btn" onClick={handleCheckout}>
-                                    {user ? "Place Order" : "Login to Checkout"}
+                                <button
+                                    className="checkout-btn"
+                                    onClick={handleCheckout}
+                                    disabled={placingOrder}
+                                >
+                                    {placingOrder
+                                        ? "Placing Order..."
+                                        : user
+                                        ? "Place Order"
+                                        : "Login to Checkout"}
                                 </button>
                             </div>
                         )}

@@ -29,12 +29,20 @@ function Navbar({ page, setPage, user, onLogout, cartCount, onOpenCart }) {
                         Contact
                     </button>
                     {user && (
-                        <button
-                            className={`nav-link-btn ${page === "dashboard" ? "active" : ""}`}
-                            onClick={() => setPage("dashboard")}
-                        >
-                            Profile
-                        </button>
+                        <>
+                            <button
+                                className={`nav-link-btn ${page === "orders" ? "active" : ""}`}
+                                onClick={() => setPage("orders")}
+                            >
+                                Orders
+                            </button>
+                            <button
+                                className={`nav-link-btn ${page === "dashboard" ? "active" : ""}`}
+                                onClick={() => setPage("dashboard")}
+                            >
+                                Profile
+                            </button>
+                        </>
                     )}
                 </nav>
 
