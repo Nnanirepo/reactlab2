@@ -148,6 +148,12 @@ const petReportSchema = new mongoose.Schema(
       enum: ['PUBLIC', 'PRIVATE'],
       default: 'PUBLIC',
     },
+    reward: {
+      type: String,
+      trim: true,
+      maxlength: [80, 'Reward cannot exceed 80 characters'],
+      default: '',
+    },
     status: {
       type: String,
       enum: ['ACTIVE', 'REUNITED', 'CLOSED'],

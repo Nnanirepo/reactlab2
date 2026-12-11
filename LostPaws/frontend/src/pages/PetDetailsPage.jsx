@@ -251,6 +251,14 @@ export default function PetDetailsPage() {
               <div className="details-label">Reporter</div>
               <div className="details-value">{report.reporter?.name || 'Community Member'}</div>
             </div>
+            {report.reportType === 'LOST' && report.reward && (
+              <div>
+                <div className="details-label">Reward</div>
+                <div className="details-value" style={{ color: 'var(--primary)' }}>
+                  {report.reward}
+                </div>
+              </div>
+            )}
           </div>
 
           <div style={{ marginBottom: '1.25rem' }}>

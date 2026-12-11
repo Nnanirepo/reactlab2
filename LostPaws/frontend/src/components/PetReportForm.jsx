@@ -51,6 +51,7 @@ export default function PetReportForm({
   const [contactVisibility, setContactVisibility] = useState(
     initialData?.contactVisibility || 'PUBLIC'
   );
+  const [reward, setReward] = useState(initialData?.reward || '');
 
   const [existingImages, setExistingImages] = useState(initialData?.images || []);
   const [removedPublicIds, setRemovedPublicIds] = useState([]);
@@ -213,6 +214,7 @@ export default function PetReportForm({
     formData.append('longitude', String(lng));
     formData.append('contactNumber', contactNumber.trim());
     formData.append('contactVisibility', contactVisibility);
+    formData.append('reward', reportType === 'LOST' ? reward.trim() : '');
 
     if (mode === 'edit' && removedPublicIds.length > 0) {
       formData.append('removeImagePublicIds', JSON.stringify(removedPublicIds));
@@ -561,6 +563,24 @@ export default function PetReportForm({
             <option value="PRIVATE">Keep private (hidden from public)</option>
           </select>
         </div>
+
+        {reportType === 'LOST' && (
+          <div className="field form-full">
+            <label htmlFor="reward">Reward (optional)</label>
+            <input
+              id="reward"
+              name="reward"
+              type="text"
+              maxLength={80}
+              placeholder="e.g. ₹2,000"
+              value={reward}
+              onChange={(e) => setReward(e.target.value)}
+            />
+            <span className="field-hint">
+              Optional reward offered as a sign of gratitude if your pet is found.
+            </span>
+          </div>
+        )}
       </div>
 
       <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>

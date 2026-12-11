@@ -43,6 +43,7 @@ const createReport = async (req, res, next) => {
       reportedDate,
       contactNumber,
       contactVisibility,
+      reward,
     } = req.body;
 
     const lat = Number(latitude);
@@ -91,6 +92,7 @@ const createReport = async (req, res, next) => {
       reporter: req.user._id,
       contactNumber: contactNumber ? String(contactNumber).trim() : '',
       contactVisibility: contactVisibility === 'PRIVATE' ? 'PRIVATE' : 'PUBLIC',
+      reward: reportType === 'LOST' && reward ? String(reward).trim() : '',
       status: 'ACTIVE',
     });
 
@@ -318,6 +320,7 @@ const updateReport = async (req, res, next) => {
       'state',
       'contactNumber',
       'contactVisibility',
+      'reward',
       'status',
     ];
 
@@ -325,6 +328,10 @@ const updateReport = async (req, res, next) => {
       if (req.body[field] !== undefined) {
         report[field] = typeof req.body[field] === 'string' ? req.body[field].trim() : req.body[field];
       }
+    }
+
+    if (report.reportType !== 'LOST') {
+      report.reward = '';
     }
 
     if (req.body.latitude !== undefined || req.body.longitude !== undefined) {

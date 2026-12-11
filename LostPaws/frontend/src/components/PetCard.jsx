@@ -38,6 +38,11 @@ export default function PetCard({ pet }) {
           {animalLabel}
           {breedLabel} · {pet.colour}
         </div>
+        {pet.reportType === 'LOST' && pet.reward && (
+          <div className="pet-meta" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+            Reward: {pet.reward}
+          </div>
+        )}
         <div className="pet-location">
           <span className="pet-location-text">
             <MapPin size={14} aria-hidden="true" />
