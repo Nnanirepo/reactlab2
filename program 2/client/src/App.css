@@ -1,20 +1,9 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #f4f6f8;
-    color: #1e293b;
-}
-
 .app {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding-left: 64px;
+    padding-left: 68px;
+    background-color: var(--bg-canvas);
 }
 
 .app-main {
@@ -22,10 +11,11 @@ body {
 }
 
 .store-footer {
-    background: #0f172a;
-    color: #94a3b8;
-    padding: 20px 24px;
+    background: var(--sidebar-bg);
+    color: #a7b8b1;
+    padding: 22px 28px;
     margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .store-footer-inner {
@@ -41,15 +31,17 @@ body {
 
 .footer-links {
     display: flex;
-    gap: 18px;
+    gap: 20px;
 }
 
 .footer-links button {
     background: none;
     border: none;
-    color: #cbd5e1;
+    color: #d1ddd8;
     font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
+    transition: color 0.18s;
 }
 
 .footer-links button:hover {

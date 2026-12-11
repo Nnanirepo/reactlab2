@@ -28,18 +28,19 @@
 }
 
 .orders-shop-btn {
-    background: #2563eb;
+    background: var(--primary);
     color: #ffffff;
     border: none;
     padding: 10px 18px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.2s;
 }
 
 .orders-shop-btn:hover {
-    background: #1d4ed8;
+    background: var(--primary-hover);
 }
 
 .orders-empty-card {

@@ -63,10 +63,10 @@
 }
 
 .contact-icon {
-    font-size: 20px;
-    width: 40px;
-    height: 40px;
-    background: #eff6ff;
+    color: var(--primary);
+    width: 42px;
+    height: 42px;
+    background: var(--primary-soft);
     border-radius: 10px;
     display: flex;
     align-items: center;

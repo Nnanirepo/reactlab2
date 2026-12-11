@@ -1,12 +1,12 @@
 .register-page {
     min-height: 100vh;
     display: flex;
-    background: #f5f7fb;
+    background: var(--bg-canvas);
 }
 
 .register-left {
     width: 50%;
-    background: #1e293b;
+    background: linear-gradient(135deg, var(--sidebar-bg) 0%, #065f46 100%);
     color: white;
     display: flex;
     justify-content: center;
@@ -93,17 +93,18 @@
     width: 100%;
     padding: 14px;
     border: none;
-    border-radius: 8px;
-    background: #1e293b;
+    border-radius: 10px;
+    background: var(--primary);
     color: white;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 5px;
+    transition: background 0.2s;
 }
 
 .register-button:hover {
-    background: #334155;
+    background: var(--primary-hover);
 }
 
 .register-message {
