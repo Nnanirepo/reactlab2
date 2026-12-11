@@ -429,6 +429,47 @@ const closeReport = async (req, res, next) => {
   }
 };
 
+const getClosedReports = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin mode is required to view closed cases.' });
+    }
+
+    const reports = await PetReport.find({ status: { $in: ['CLOSED', 'REUNITED'] } })
+      .populate('reporter', 'name email')
+      .sort({ updatedAt: -1 });
+
+    res.json({ reports: reports.map((r) => sanitizeReport(r, req.user._id)) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const reopenReport = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin mode is required to reopen a case.' });
+    }
+
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid report ID.' });
+    }
+
+    const report = await PetReport.findById(id);
+    if (!report) {
+      return res.status(404).json({ message: 'Pet report not found.' });
+    }
+
+    report.status = 'ACTIVE';
+    await report.save();
+    const populated = await PetReport.findById(report._id).populate('reporter', 'name');
+    res.json({ report: sanitizeReport(populated, req.user._id) });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const deleteReport = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -488,6 +529,8 @@ module.exports = {
   updateReport,
   markReunited,
   closeReport,
+  getClosedReports,
+  reopenReport,
   deleteReport,
   flagReport,
 };

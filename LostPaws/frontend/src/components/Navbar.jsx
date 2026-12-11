@@ -51,6 +51,11 @@ export default function Navbar() {
               My Reports
             </NavLink>
           )}
+          {user?.role === 'admin' && (
+            <NavLink to="/admin/closed" className="nav-link" onClick={closeMenu}>
+              Closed Cases
+            </NavLink>
+          )}
         </nav>
 
         <div className="nav-actions">

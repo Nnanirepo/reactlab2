@@ -161,18 +161,25 @@ export default function ProfilePage() {
                 Current mode: <strong>{user.role === 'admin' ? 'Admin' : 'User'}</strong>
               </p>
             </div>
-            <button
-              type="button"
-              className={`btn btn-sm ${user.role === 'admin' ? 'btn-secondary' : 'btn-primary'}`}
-              onClick={handleToggleAdmin}
-              disabled={togglingRole}
-            >
-              {togglingRole
-                ? 'Updating...'
-                : user.role === 'admin'
-                  ? 'Switch to User Mode'
-                  : 'Switch to Admin Mode'}
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              {user.role === 'admin' && (
+                <Link to="/admin/closed" className="btn btn-secondary btn-sm">
+                  Closed Cases
+                </Link>
+              )}
+              <button
+                type="button"
+                className={`btn btn-sm ${user.role === 'admin' ? 'btn-secondary' : 'btn-primary'}`}
+                onClick={handleToggleAdmin}
+                disabled={togglingRole}
+              >
+                {togglingRole
+                  ? 'Updating...'
+                  : user.role === 'admin'
+                    ? 'Switch to User Mode'
+                    : 'Switch to Admin Mode'}
+              </button>
+            </div>
           </div>
         </div>
       )}

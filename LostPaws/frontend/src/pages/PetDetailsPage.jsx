@@ -143,6 +143,20 @@ export default function PetDetailsPage() {
     }
   };
 
+  const handleReopenCase = async () => {
+    if (actionBusy) return;
+    setActionBusy(true);
+    try {
+      const data = await apiFetch(`/pets/${report._id}/reopen`, { method: 'PATCH' });
+      setReport(data.report);
+      setFeedback('Case reopened and is now active.');
+    } catch (err) {
+      setError(err.message || 'Failed to reopen case.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (actionBusy) return;
     setActionBusy(true);
@@ -353,6 +367,16 @@ export default function PetDetailsPage() {
                   disabled={actionBusy}
                 >
                   <span>Close Case</span>
+                </button>
+              )}
+              {user?.role === 'admin' && report.status !== 'ACTIVE' && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleReopenCase}
+                  disabled={actionBusy}
+                >
+                  <span>Reopen Case</span>
                 </button>
               )}
               <Link to={`/pets/${report._id}/edit`} className="btn btn-secondary btn-sm">

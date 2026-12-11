@@ -13,6 +13,7 @@ import EditReportPage from './pages/EditReportPage';
 import PetDetailsPage from './pages/PetDetailsPage';
 import MyReportsPage from './pages/MyReportsPage';
 import ProfilePage from './pages/ProfilePage';
+import AdminClosedCasesPage from './pages/AdminClosedCasesPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -67,6 +68,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/closed"
+                element={
+                  <ProtectedRoute>
+                    <AdminClosedCasesPage />
                   </ProtectedRoute>
                 }
               />
