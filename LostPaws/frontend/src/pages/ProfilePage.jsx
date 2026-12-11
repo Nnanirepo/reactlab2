@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProfilePage() {
-  const { user, updateProfile, logout } = useAuth();
+  const { user, updateProfile, toggleAdminMode, logout } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
@@ -11,6 +11,7 @@ export default function ProfilePage() {
   const [city, setCity] = useState(user?.preferredLocation?.city || '');
   const [stateName, setStateName] = useState(user?.preferredLocation?.state || '');
   const [saving, setSaving] = useState(false);
+  const [togglingRole, setTogglingRole] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -43,6 +44,25 @@ export default function ProfilePage() {
   const handleLogout = async () => {
     await logout();
     navigate('/login');
+  };
+
+  const handleToggleAdmin = async () => {
+    if (togglingRole) return;
+    setError('');
+    setMessage('');
+    setTogglingRole(true);
+    try {
+      const updated = await toggleAdminMode();
+      setMessage(
+        updated.role === 'admin'
+          ? 'Admin mode enabled. You can now close or mark any pet case as reunited.'
+          : 'Switched back to standard user mode.'
+      );
+    } catch (err) {
+      setError(err.message || 'Could not change role.');
+    } finally {
+      setTogglingRole(false);
+    }
   };
 
   return (
@@ -129,6 +149,33 @@ export default function ProfilePage() {
           </button>
         </div>
       </form>
+
+      {user?.email === 'trial12@gmail.com' && (
+        <div className="card" style={{ marginTop: '1.25rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+            <div>
+              <h2 className="section-title" style={{ fontSize: '1.05rem', marginBottom: '0.2rem' }}>
+                Admin Authority
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                Current mode: <strong>{user.role === 'admin' ? 'Admin' : 'User'}</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              className={`btn btn-sm ${user.role === 'admin' ? 'btn-secondary' : 'btn-primary'}`}
+              onClick={handleToggleAdmin}
+              disabled={togglingRole}
+            >
+              {togglingRole
+                ? 'Updating...'
+                : user.role === 'admin'
+                  ? 'Switch to User Mode'
+                  : 'Switch to Admin Mode'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

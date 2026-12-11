@@ -6,6 +6,7 @@ const {
   logout,
   getMe,
   updateProfile,
+  toggleAdminMode,
 } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const { authLimiter } = require('../middleware/rateLimiter');
@@ -15,5 +16,6 @@ router.post('/login', authLimiter, login);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
 router.put('/profile', protect, updateProfile);
+router.patch('/toggle-admin', protect, toggleAdminMode);
 
 module.exports = router;

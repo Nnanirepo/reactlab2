@@ -41,6 +41,11 @@ const userSchema = new mongoose.Schema(
     notificationPreferences: {
       inApp: { type: Boolean, default: true },
     },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
   },
   {
     timestamps: true,

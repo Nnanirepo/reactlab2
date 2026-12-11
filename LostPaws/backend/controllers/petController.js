@@ -302,7 +302,7 @@ const updateReport = async (req, res, next) => {
       return res.status(404).json({ message: 'Pet report not found.' });
     }
 
-    if (report.reporter.toString() !== req.user._id.toString()) {
+    if (report.reporter.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'You are not authorized to edit this report.' });
     }
 
@@ -391,11 +391,36 @@ const markReunited = async (req, res, next) => {
       return res.status(404).json({ message: 'Pet report not found.' });
     }
 
-    if (report.reporter.toString() !== req.user._id.toString()) {
+    if (report.reporter.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'You are not authorized to update this report.' });
     }
 
     report.status = 'REUNITED';
+    await report.save();
+    const populated = await PetReport.findById(report._id).populate('reporter', 'name');
+    res.json({ report: sanitizeReport(populated, req.user._id) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const closeReport = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid report ID.' });
+    }
+
+    const report = await PetReport.findById(id);
+    if (!report) {
+      return res.status(404).json({ message: 'Pet report not found.' });
+    }
+
+    if (report.reporter.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'You are not authorized to close this report.' });
+    }
+
+    report.status = 'CLOSED';
     await report.save();
     const populated = await PetReport.findById(report._id).populate('reporter', 'name');
     res.json({ report: sanitizeReport(populated, req.user._id) });
@@ -416,7 +441,7 @@ const deleteReport = async (req, res, next) => {
       return res.status(404).json({ message: 'Pet report not found.' });
     }
 
-    if (report.reporter.toString() !== req.user._id.toString()) {
+    if (report.reporter.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({ message: 'You are not authorized to delete this report.' });
     }
 
@@ -462,6 +487,7 @@ module.exports = {
   getReportById,
   updateReport,
   markReunited,
+  closeReport,
   deleteReport,
   flagReport,
 };

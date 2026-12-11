@@ -22,6 +22,7 @@ const formatUser = (user) => ({
   profileImage: user.profileImage || '',
   preferredLocation: user.preferredLocation || { city: '', state: '' },
   notificationPreferences: user.notificationPreferences || { inApp: true },
+  role: user.role || 'user',
   createdAt: user.createdAt,
 });
 
@@ -133,10 +134,32 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
+const AUTHORIZED_ADMIN_EMAIL = 'trial12@gmail.com';
+
+const toggleAdminMode = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.email !== AUTHORIZED_ADMIN_EMAIL) {
+      return res.status(403).json({ message: 'You are not authorized to use admin mode.' });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    user.role = user.role === 'admin' ? 'user' : 'admin';
+    await user.save();
+    res.json({ user: formatUser(user) });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   register,
   login,
   logout,
   getMe,
   updateProfile,
+  toggleAdminMode,
 };

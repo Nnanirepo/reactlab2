@@ -67,6 +67,7 @@ export default function PetDetailsPage() {
   }
 
   const isOwner = Boolean(user && report.reporter && user._id === report.reporter._id);
+  const canManage = isOwner || user?.role === 'admin';
   const images = report.images || [];
   const activeImg = images[selectedImage] || images[0] || null;
   const animalLabel =
@@ -75,12 +76,17 @@ export default function PetDetailsPage() {
       : report.animalCategory;
 
   const statusClass =
-    report.status === 'REUNITED'
+    report.status === 'REUNITED' || report.status === 'CLOSED'
       ? 'status-reunited'
       : report.reportType === 'LOST'
         ? 'status-lost'
         : 'status-found';
-  const statusText = report.status === 'REUNITED' ? 'REUNITED' : report.reportType;
+  const statusText =
+    report.status === 'REUNITED'
+      ? 'REUNITED'
+      : report.status === 'CLOSED'
+        ? 'CLOSED'
+        : report.reportType;
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -118,6 +124,20 @@ export default function PetDetailsPage() {
       setFeedback('Marked as Reunited.');
     } catch (err) {
       setError(err.message || 'Failed to mark as reunited.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleCloseCase = async () => {
+    if (actionBusy) return;
+    setActionBusy(true);
+    try {
+      const data = await apiFetch(`/pets/${report._id}/close`, { method: 'PATCH' });
+      setReport(data.report);
+      setFeedback('Case closed.');
+    } catch (err) {
+      setError(err.message || 'Failed to close case.');
     } finally {
       setActionBusy(false);
     }
@@ -312,9 +332,9 @@ export default function PetDetailsPage() {
             </div>
           )}
 
-          {isOwner && (
+          {canManage && (
             <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1rem', marginTop: '0.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-              {report.status !== 'REUNITED' && (
+              {report.status === 'ACTIVE' && (
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
@@ -323,6 +343,16 @@ export default function PetDetailsPage() {
                 >
                   <CheckCircle size={15} />
                   <span>Mark as Reunited</span>
+                </button>
+              )}
+              {report.status !== 'CLOSED' && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleCloseCase}
+                  disabled={actionBusy}
+                >
+                  <span>Close Case</span>
                 </button>
               )}
               <Link to={`/pets/${report._id}/edit`} className="btn btn-secondary btn-sm">

@@ -19,7 +19,7 @@ export default function EditReportPage() {
       .then((data) => {
         if (!active) return;
         const r = data.report;
-        if (r.reporter?._id !== user?._id) {
+        if (r.reporter?._id !== user?._id && user?.role !== 'admin') {
           setError('You are not authorized to edit this report.');
         } else {
           setReport(r);

@@ -85,9 +85,26 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const toggleAdminMode = async () => {
+    const data = await apiFetch('/auth/toggle-admin', {
+      method: 'PATCH',
+    });
+    setUser(data.user);
+    return data.user;
+  };
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, updateProfile, refreshUser }}
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        updateProfile,
+        toggleAdminMode,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

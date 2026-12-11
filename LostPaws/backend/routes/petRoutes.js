@@ -9,6 +9,7 @@ const {
   getReportById,
   updateReport,
   markReunited,
+  closeReport,
   deleteReport,
   flagReport,
 } = require('../controllers/petController');
@@ -25,6 +26,7 @@ router.post('/', protect, upload.array('images', 5), createReport);
 router.get('/:id', optionalAuth, getReportById);
 router.put('/:id', protect, upload.array('images', 5), updateReport);
 router.patch('/:id/reunited', protect, markReunited);
+router.patch('/:id/close', protect, closeReport);
 router.delete('/:id', protect, deleteReport);
 router.post('/:id/flag', flagReport);
 
