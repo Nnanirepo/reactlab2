@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle,
   Edit,
+  ExternalLink,
   Flag,
   MapPin,
   PawPrint,
@@ -175,9 +176,31 @@ export default function PetDetailsPage() {
           )}
 
           <div style={{ marginTop: '1.25rem' }}>
-            <h2 className="section-title" style={{ marginBottom: '0.6rem', fontSize: '1.05rem' }}>
-              Reported Location
-            </h2>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+                marginBottom: '0.6rem',
+              }}
+            >
+              <h2 className="section-title" style={{ margin: 0, fontSize: '1.05rem' }}>
+                Reported Location
+              </h2>
+              {Number.isFinite(Number(report.latitude)) &&
+                Number.isFinite(Number(report.longitude)) && (
+                  <a
+                    href={`https://www.google.com/maps?q=${report.latitude},${report.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <ExternalLink size={14} />
+                    <span>Open in Google Maps</span>
+                  </a>
+                )}
+            </div>
             <LocationMap
               latitude={report.latitude}
               longitude={report.longitude}
