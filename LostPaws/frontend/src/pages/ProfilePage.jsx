@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 export default function ProfilePage() {
   const { user, updateProfile, toggleAdminMode, logout } = useAuth();
   const navigate = useNavigate();
+  const pwDialogRef = useRef(null);
+  const pwTitleId = useId();
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -21,8 +23,19 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
-  const [pwMessage, setPwMessage] = useState('');
   const [pwError, setPwError] = useState('');
+
+  const openPasswordModal = () => {
+    setPwError('');
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    pwDialogRef.current?.showModal();
+  };
+
+  const closePasswordModal = () => {
+    pwDialogRef.current?.close();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,7 +72,6 @@ export default function ProfilePage() {
     e.preventDefault();
     if (changingPassword) return;
     setPwError('');
-    setPwMessage('');
 
     if (!currentPassword || !newPassword) {
       setPwError('Please enter your current and new password.');
@@ -83,7 +95,8 @@ export default function ProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
-      setPwMessage('Password updated successfully.');
+      closePasswordModal();
+      setMessage('Password updated successfully.');
     } catch (err) {
       setPwError(err.message || 'Failed to update password.');
     } finally {
@@ -200,35 +213,39 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={openPasswordModal}>
+            Change Password
+          </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
             {saving ? 'Saving...' : 'Save Profile'}
           </button>
         </div>
       </form>
 
-      <form className="card" onSubmit={handleChangePassword} style={{ marginTop: '1.25rem' }}>
-        <h2 className="section-title" style={{ fontSize: '1.05rem', marginBottom: '0.85rem' }}>
+      <dialog
+        ref={pwDialogRef}
+        className="confirm-dialog"
+        aria-labelledby={pwTitleId}
+        style={{ maxWidth: 460 }}
+      >
+        <h2 id={pwTitleId} style={{ margin: '0 0 0.85rem', fontSize: '1.15rem' }}>
           Change Password
         </h2>
-        {pwMessage && (
-          <div className="alert alert-success" role="status">
-            {pwMessage}
-          </div>
-        )}
         {pwError && (
           <div className="alert alert-error" role="alert">
             {pwError}
           </div>
         )}
-        <div className="form-grid">
-          <div className="field form-full">
+        <form onSubmit={handleChangePassword} className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
+          <div className="field">
             <label htmlFor="currentPassword">Current Password</label>
             <input
               id="currentPassword"
               type="password"
               autoComplete="current-password"
               required
+              autoFocus
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
@@ -257,13 +274,21 @@ export default function ProfilePage() {
               onChange={(e) => setConfirmNewPassword(e.target.value)}
             />
           </div>
-        </div>
-        <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
-          <button type="submit" className="btn btn-secondary" disabled={changingPassword}>
-            {changingPassword ? 'Updating...' : 'Update Password'}
-          </button>
-        </div>
-      </form>
+          <div className="dialog-actions" style={{ marginTop: '0.5rem' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={closePasswordModal}
+              disabled={changingPassword}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={changingPassword}>
+              {changingPassword ? 'Updating...' : 'Update Password'}
+            </button>
+          </div>
+        </form>
+      </dialog>
 
       {user?.email === 'trial12@gmail.com' && (
         <div className="card" style={{ marginTop: '1.25rem' }}>
