@@ -18,9 +18,7 @@ router.get('/', protect, async (req, res, next) => {
 
 router.get('/my', protect, async (req, res, next) => {
   try {
-    const reviews = await Review.find({
-      $or: [{ user: req.user._id }, { email: req.user.email }],
-    })
+    const reviews = await Review.find({ email: req.user.email })
       .sort({ updatedAt: -1 })
       .limit(50);
     res.json({ reviews });
@@ -65,9 +63,7 @@ router.post('/:id/reply', protect, async (req, res, next) => {
     }
 
     const isAdmin = req.user.role === 'admin';
-    const isOwner =
-      (review.user && review.user.toString() === req.user._id.toString()) ||
-      (review.email && review.email === req.user.email);
+    const isOwner = Boolean(review.email && review.email === req.user.email);
 
     if (!isAdmin && !isOwner) {
       return res.status(403).json({ message: 'You are not authorized to reply to this thread.' });
