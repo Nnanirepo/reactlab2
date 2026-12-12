@@ -9,6 +9,7 @@ export default function Footer() {
           <Link to="/find">Find a Pet</Link>
           <Link to="/nearby">Nearby Pets</Link>
           <Link to="/report/lost">Report a Pet</Link>
+          <Link to="/contact">Contact</Link>
         </div>
       </div>
     </footer>

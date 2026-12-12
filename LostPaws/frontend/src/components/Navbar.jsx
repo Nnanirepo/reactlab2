@@ -46,15 +46,23 @@ export default function Navbar() {
           <NavLink to="/report/lost" className="nav-link" onClick={closeMenu}>
             Report a Pet
           </NavLink>
+          <NavLink to="/contact" className="nav-link" onClick={closeMenu}>
+            Contact
+          </NavLink>
           {user && (
             <NavLink to="/my-reports" className="nav-link" onClick={closeMenu}>
               My Reports
             </NavLink>
           )}
           {user?.role === 'admin' && (
-            <NavLink to="/admin/closed" className="nav-link" onClick={closeMenu}>
-              Closed Cases
-            </NavLink>
+            <>
+              <NavLink to="/admin/flagged" className="nav-link" onClick={closeMenu}>
+                Flagged
+              </NavLink>
+              <NavLink to="/admin/closed" className="nav-link" onClick={closeMenu}>
+                Closed Cases
+              </NavLink>
+            </>
           )}
         </nav>
 

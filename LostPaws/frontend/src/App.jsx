@@ -14,6 +14,8 @@ import PetDetailsPage from './pages/PetDetailsPage';
 import MyReportsPage from './pages/MyReportsPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminClosedCasesPage from './pages/AdminClosedCasesPage';
+import AdminFlaggedReportsPage from './pages/AdminFlaggedReportsPage';
+import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -29,6 +31,7 @@ export default function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/find" element={<FindPetPage />} />
               <Route path="/nearby" element={<NearbyPetsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
               <Route path="/pets/:id" element={<PetDetailsPage />} />
 
               <Route
@@ -76,6 +79,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <AdminClosedCasesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/flagged"
+                element={
+                  <ProtectedRoute>
+                    <AdminFlaggedReportsPage />
                   </ProtectedRoute>
                 }
               />

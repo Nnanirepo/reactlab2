@@ -523,6 +523,48 @@ const flagReport = async (req, res, next) => {
   }
 };
 
+const getFlaggedReports = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin mode is required to view flagged reports.' });
+    }
+
+    const reports = await PetReport.find({ flagCount: { $gt: 0 } })
+      .populate('reporter', 'name email')
+      .sort({ flagCount: -1, updatedAt: -1 });
+
+    res.json({ reports: reports.map((r) => sanitizeReport(r, req.user._id)) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const clearFlags = async (req, res, next) => {
+  try {
+    if (!req.user || req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin mode is required to clear flags.' });
+    }
+
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'Invalid report ID.' });
+    }
+
+    const report = await PetReport.findByIdAndUpdate(
+      id,
+      { flagCount: 0 },
+      { new: true }
+    ).populate('reporter', 'name');
+    if (!report) {
+      return res.status(404).json({ message: 'Pet report not found.' });
+    }
+
+    res.json({ report: sanitizeReport(report, req.user._id) });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getCategories,
   createReport,
@@ -537,4 +579,6 @@ module.exports = {
   reopenReport,
   deleteReport,
   flagReport,
+  getFlaggedReports,
+  clearFlags,
 };
