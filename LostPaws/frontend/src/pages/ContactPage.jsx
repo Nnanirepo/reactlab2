@@ -4,7 +4,6 @@ import { apiFetch } from '../api/client';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
-  const [usn, setUsn] = useState('');
   const [message, setMessage] = useState('');
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,13 +43,11 @@ export default function ContactPage() {
         method: 'POST',
         body: {
           name: name.trim(),
-          usn: usn.trim(),
           message: message.trim(),
         },
       });
       setReviews((prev) => [data.review, ...prev]);
       setName('');
-      setUsn('');
       setMessage('');
       setSuccess('Thank you for sharing your review!');
     } catch (err) {
@@ -66,7 +63,7 @@ export default function ContactPage() {
         <div>
           <h1 className="page-title">Contact &amp; Reviews</h1>
           <p className="page-subtitle">
-            Share your name, USN, and feedback with the LOST PAWS community.
+            Share your name and feedback with the LOST PAWS community.
           </p>
         </div>
       </div>
@@ -84,7 +81,7 @@ export default function ContactPage() {
         )}
 
         <div className="form-grid">
-          <div className="field">
+          <div className="field form-full">
             <label htmlFor="contactName">Name *</label>
             <input
               id="contactName"
@@ -94,18 +91,6 @@ export default function ContactPage() {
               placeholder="Enter your name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="contactUsn">USN</label>
-            <input
-              id="contactUsn"
-              name="usn"
-              type="text"
-              placeholder="e.g. 1MS22CS001"
-              value={usn}
-              onChange={(e) => setUsn(e.target.value)}
             />
           </div>
 
@@ -145,14 +130,7 @@ export default function ContactPage() {
             {reviews.map((rev) => (
               <div key={rev._id} className="card" style={{ padding: '1.1rem 1.25rem' }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                  <div style={{ fontWeight: 700 }}>
-                    {rev.name}
-                    {rev.usn ? (
-                      <span style={{ fontWeight: 500, color: 'var(--text-muted)', marginLeft: '0.5rem', fontSize: '0.88rem' }}>
-                        ({rev.usn})
-                      </span>
-                    ) : null}
-                  </div>
+                  <div style={{ fontWeight: 700 }}>{rev.name}</div>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     {new Date(rev.createdAt).toLocaleDateString()}
                   </span>
