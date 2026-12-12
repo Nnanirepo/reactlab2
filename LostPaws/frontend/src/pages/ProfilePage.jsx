@@ -279,6 +279,9 @@ export default function ProfilePage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {user.role === 'admin' && (
                 <>
+                  <Link to="/contact" className="btn btn-secondary btn-sm">
+                    Contact Inbox
+                  </Link>
                   <Link to="/admin/flagged" className="btn btn-secondary btn-sm">
                     Flagged
                   </Link>
