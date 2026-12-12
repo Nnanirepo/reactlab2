@@ -4,6 +4,7 @@ import { apiFetch } from '../api/client';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,8 +33,8 @@ export default function ContactPage() {
     setError('');
     setSuccess('');
 
-    if (!name.trim() || !message.trim()) {
-      setError('Please enter your name and review.');
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setError('Please enter your name, email, and message.');
       return;
     }
 
@@ -43,13 +44,15 @@ export default function ContactPage() {
         method: 'POST',
         body: {
           name: name.trim(),
+          email: email.trim(),
           message: message.trim(),
         },
       });
       setReviews((prev) => [data.review, ...prev]);
       setName('');
+      setEmail('');
       setMessage('');
-      setSuccess('Thank you for sharing your review!');
+      setSuccess('Thank you! Your message has been sent.');
     } catch (err) {
       setError(err.message || 'Failed to submit review.');
     } finally {
@@ -61,9 +64,9 @@ export default function ContactPage() {
     <div style={{ maxWidth: 760, margin: '0 auto' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Contact &amp; Reviews</h1>
+          <h1 className="page-title">Contact Us</h1>
           <p className="page-subtitle">
-            Share your name and feedback with the LOST PAWS community.
+            Send us a message or share your feedback with the LOST PAWS community.
           </p>
         </div>
       </div>
@@ -81,7 +84,7 @@ export default function ContactPage() {
         )}
 
         <div className="form-grid">
-          <div className="field form-full">
+          <div className="field">
             <label htmlFor="contactName">Name *</label>
             <input
               id="contactName"
@@ -94,8 +97,22 @@ export default function ContactPage() {
             />
           </div>
 
+          <div className="field">
+            <label htmlFor="contactEmail">Email *</label>
+            <input
+              id="contactEmail"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
           <div className="field form-full">
-            <label htmlFor="contactReview">Review *</label>
+            <label htmlFor="contactReview">Message / Review *</label>
             <textarea
               id="contactReview"
               name="message"

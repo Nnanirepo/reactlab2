@@ -13,13 +13,14 @@ router.get('/', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { name, message } = req.body;
+    const { name, email, message } = req.body;
     if (!name || !String(name).trim() || !message || !String(message).trim()) {
-      return res.status(400).json({ message: 'Name and review message are required.' });
+      return res.status(400).json({ message: 'Name and message are required.' });
     }
 
     const review = await Review.create({
       name: String(name).trim(),
+      email: email ? String(email).toLowerCase().trim() : '',
       message: String(message).trim(),
     });
     res.status(201).json({ review });

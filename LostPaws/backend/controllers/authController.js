@@ -99,7 +99,7 @@ const getMe = (req, res) => {
 
 const updateProfile = async (req, res, next) => {
   try {
-    const { name, phone, preferredLocation, notificationPreferences } = req.body;
+    const { name, email, phone, preferredLocation, notificationPreferences } = req.body;
     const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
@@ -111,6 +111,19 @@ const updateProfile = async (req, res, next) => {
         return res.status(400).json({ message: 'Name must be at least 2 characters.' });
       }
       user.name = trimmed;
+    }
+    if (email !== undefined) {
+      const normalizedEmail = String(email).toLowerCase().trim();
+      if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+        return res.status(400).json({ message: 'Please provide a valid email address.' });
+      }
+      if (normalizedEmail !== user.email) {
+        const existing = await User.findOne({ email: normalizedEmail });
+        if (existing) {
+          return res.status(409).json({ message: 'An account with this email already exists.' });
+        }
+        user.email = normalizedEmail;
+      }
     }
     if (phone !== undefined) {
       user.phone = String(phone).trim();
@@ -129,6 +142,34 @@ const updateProfile = async (req, res, next) => {
 
     await user.save();
     res.json({ user: formatUser(user) });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'Current password and new password are required.' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters.' });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    const isMatch = await user.comparePassword(String(currentPassword));
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+
+    user.password = String(newPassword);
+    await user.save();
+    res.json({ message: 'Password updated successfully.' });
   } catch (err) {
     next(err);
   }
@@ -161,5 +202,6 @@ module.exports = {
   logout,
   getMe,
   updateProfile,
+  changePassword,
   toggleAdminMode,
 };

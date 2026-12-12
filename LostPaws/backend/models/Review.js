@@ -8,6 +8,13 @@ const reviewSchema = new mongoose.Schema(
       trim: true,
       maxlength: [80, 'Name cannot exceed 80 characters'],
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: [120, 'Email cannot exceed 120 characters'],
+      default: '',
+    },
     message: {
       type: String,
       required: [true, 'Review message is required'],
