@@ -22,21 +22,40 @@ export default function ContactPage() {
     if (!user) return;
     let active = true;
     const endpoint = isAdmin ? '/reviews' : '/reviews/my';
-    apiFetch(endpoint)
-      .then((data) => {
-        if (active) {
-          setThreads(data.reviews || []);
-          setError('');
-        }
-      })
-      .catch((err) => {
-        if (active) setError(err.message || 'Failed to load messages.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+
+    const loadThreads = (isInitial = false) => {
+      apiFetch(endpoint)
+        .then((data) => {
+          if (active) {
+            setThreads(data.reviews || []);
+            if (isInitial) setError('');
+          }
+        })
+        .catch((err) => {
+          if (active && isInitial) {
+            setError(err.message || 'Failed to load messages.');
+          }
+        })
+        .finally(() => {
+          if (active && isInitial) setLoading(false);
+        });
+    };
+
+    loadThreads(true);
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadThreads(false);
+      }
+    }, 4000);
+
+    const handleFocus = () => loadThreads(false);
+    window.addEventListener('focus', handleFocus);
+
     return () => {
       active = false;
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
     };
   }, [user, isAdmin]);
 
