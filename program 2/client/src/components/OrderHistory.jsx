@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_BASE } from "../api";
+import { apiRequest } from "../api";
 import "../styles/OrderHistory.css";
 
 function OrderHistory({ onShopNow, onLogout }) {
@@ -16,7 +16,7 @@ function OrderHistory({ onShopNow, onLogout }) {
             }
 
             try {
-                const res = await fetch(`${API_BASE}/api/orders`, {
+                const res = await apiRequest("/api/orders", {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }

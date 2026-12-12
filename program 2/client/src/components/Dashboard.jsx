@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { API_BASE } from "../api";
+import { apiRequest } from "../api";
 import "../styles/Dashboard.css";
 
-const API = `${API_BASE}/api/profile`;
+const API = "/api/profile";
 
 function Dashboard({ onLogout, onViewProducts }) {
     const [user, setUser] = useState(null);
@@ -30,7 +30,7 @@ function Dashboard({ onLogout, onViewProducts }) {
 
     const loadProfile = async () => {
         try {
-            const response = await fetch(`${API}/me`, {
+            const response = await apiRequest(`${API}/me`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -96,7 +96,7 @@ function Dashboard({ onLogout, onViewProducts }) {
         }
 
         try {
-            const response = await fetch(`${API}/me`, {
+            const response = await apiRequest(`${API}/me`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -145,7 +145,7 @@ function Dashboard({ onLogout, onViewProducts }) {
         setError("");
 
         try {
-            const response = await fetch(`${API}/change-password`, {
+            const response = await apiRequest(`${API}/change-password`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { API_BASE } from "../api";
+import { apiRequest } from "../api";
 import "../styles/Contact.css";
 
-const CONTACT_API = `${API_BASE}/api/contact`;
+const CONTACT_API = "/api/contact";
 
 function Contact() {
     const [form, setForm] = useState({
@@ -17,7 +17,7 @@ function Contact() {
 
     const loadMessages = async () => {
         try {
-            const res = await fetch(CONTACT_API);
+            const res = await apiRequest(CONTACT_API);
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data.messages || []);
@@ -38,7 +38,7 @@ function Contact() {
         setSending(true);
 
         try {
-            const res = await fetch(CONTACT_API, {
+            const res = await apiRequest(CONTACT_API, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form)

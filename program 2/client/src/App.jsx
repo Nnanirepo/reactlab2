@@ -7,7 +7,7 @@ import OrderHistory from "./components/OrderHistory";
 import Register from "./components/Register";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
-import { API_BASE } from "./api";
+import { apiRequest } from "./api";
 
 import "./App.css";
 
@@ -111,7 +111,7 @@ function App() {
         setCheckoutError("");
 
         try {
-            const res = await fetch(`${API_BASE}/api/orders`, {
+            const res = await apiRequest("/api/orders", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
