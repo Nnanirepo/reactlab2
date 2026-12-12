@@ -6,13 +6,24 @@
 ## 1. Project Overview
 **LOST PAWS** is a full-stack, responsive web application designed to help reunite missing pets with their owners by connecting pet owners with people who have found or spotted animals in their local areas.
 
+### Live Deployment & Repository
+- **Live Frontend (Render Static Site)**: https://lostpaws-dx38.onrender.com
+- **Live Backend API (Render Web Service)**: https://lostpaws-api.onrender.com
+- **GitHub Repository**: https://github.com/Nnanirepo/reactlab2/tree/main/LostPaws
+- **Stable Restore Tag**: `v1.0-stable`
+- **Database**: MongoDB Atlas (`Cluster0`, M0 Free Tier, AWS `ap-south-1`, database: `lostpaws`)
+- **Image Storage**: Cloudinary Free Tier (`vzrphdgb` cloud)
+
 ### Core Capabilities
-- **User Accounts & Session Persistence**: Email/password registration, login, logout, and profile management using JWT stored in `HttpOnly` cookies.
-- **Lost & Found Pet Reporting**: Unified reporting flow (`LOST` / `FOUND`) supporting up to 5 photographs per report (uploaded to Cloudinary), interactive map pin selection, browser geolocation, and contact visibility controls.
+- **User Accounts & Cross-Site Session Persistence**: Email/password registration, login, logout, and profile management using JWT via `HttpOnly` cookies plus an `Authorization: Bearer` token fallback for strict cross-site browsers (Safari/mobile).
+- **Lost & Found Pet Reporting**: Unified reporting flow (`LOST` / `FOUND`) with mandatory contact number, optional reward for `LOST` pets only, up to 5 photographs per report (uploaded to Cloudinary), interactive map pin selection, browser geolocation, and contact visibility controls (`PUBLIC` / `PRIVATE`).
 - **Dynamic Animal Category & Breed System**: 11 predefined animal categories (`Dog`, `Cat`, `Cow`, `Buffalo`, `Rabbit`, `Bird`, `Goat`, `Sheep`, `Horse`, `Fish`, `Other Animal`) with category-dependent breed lists and custom animal/breed entry.
 - **Geospatial Nearby Discovery (5 km Radius)**: MongoDB `2dsphere` index and `$geoNear` aggregation to find active reports within 5 km of the user's location (with manual city fallback when geolocation is unavailable).
 - **Search, Filtering & Pagination**: Server-side filtering by keyword search, `LOST`/`FOUND`, animal category, breed, city, state, sorting (`newest`/`oldest`), and pagination.
-- **Owner Controls & Privacy**: Report editing, image removal/addition, "Mark as Reunited" status updates, deletion with confirmation dialog and Cloudinary cleanup, and privacy-enforced contact numbers (`PUBLIC` vs `PRIVATE`).
+- **Google Maps & Leaflet Integration**: Interactive Leaflet + OpenStreetMap maps for pinning and viewing locations, plus a one-click **Open in Google Maps** button on Pet Details.
+- **Owner & Admin Controls**:
+  - **Owners** can edit their reports, mark them as `REUNITED`, close cases (`CLOSED`), or delete them (with Cloudinary cleanup).
+  - **Admin Authority (`trial12@gmail.com`)**: Can toggle between `User` and `Admin` mode from Profile, edit any pet's details (excluding the original reporter's `reward`), mark cases as `REUNITED` or `CLOSED`, and view/reopen closed cases from `/admin/closed`.
 
 ---
 
@@ -71,6 +82,8 @@ LostPaws/
 │   ├── routes/
 │   │   ├── authRoutes.js
 │   │   └── petRoutes.js
+│   ├── scripts/
+│   │   └── seedShowcase.js
 │   └── tests/
 │       └── verifyBackend.js
 └── frontend/
@@ -96,6 +109,7 @@ LostPaws/
         ├── context/
         │   └── AuthContext.jsx
         └── pages/
+            ├── AdminClosedCasesPage.jsx
             ├── EditReportPage.jsx
             ├── FindPetPage.jsx
             ├── HomePage.jsx
@@ -121,6 +135,7 @@ LostPaws/
 - `profileImage`: String, optional
 - `preferredLocation`: `{ city: String, state: String }`
 - `notificationPreferences`: `{ inApp: Boolean }` (default `true`)
+- `role`: String, enum `['user', 'admin']` (default `'user'`)
 - `timestamps`: `createdAt`, `updatedAt`
 
 ### 4.2 `PetReport` Collection (`backend/models/PetReport.js`)
@@ -141,12 +156,13 @@ LostPaws/
 - `state`: String, required, indexed
 - `reportedDate`: Date (default `Date.now`)
 - `reporter`: ObjectId ref `'User'`, required, indexed
-- `contactNumber`: String, optional
+- `contactNumber`: String, **required** (7–20 chars)
 - `contactVisibility`: Enum `['PUBLIC', 'PRIVATE']` (default `'PUBLIC'`)
+- `reward`: String, optional (max 80 chars, stored only when `reportType === 'LOST'`)
 - `status`: Enum `['ACTIVE', 'REUNITED', 'CLOSED']` (default `'ACTIVE'`), indexed
 - `flagCount`: Number (default `0`)
 - `timestamps`: `createdAt`, `updatedAt`
-- **Compound Indexes**: `{ location: '2dsphere' }`, `{ createdAt: -1 }`, `{ status: 1, reportType: 1, animalCategory: 1, city: 1, state: 1 }`
+- **Indexes**: `{ location: '2dsphere' }`, `{ createdAt: -1 }`, `{ status: 1, reportType: 1, animalCategory: 1, city: 1, state: 1 }`
 
 ### 4.3 `Notification` Collection (`backend/models/Notification.js`)
 - `user`: ObjectId ref `'User'`, required, indexed
@@ -180,69 +196,81 @@ Maintained locally on the backend and served via `GET /api/pets/categories`:
 - `GET /api/health` — Returns `{ status: 'ok', service: 'lostpaws-api' }`.
 
 ### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Rate-limited; creates user, sets `HttpOnly` JWT cookie (`token`, 7d expiry), returns `201` `{ user }`.
-- `POST /api/auth/login` — Rate-limited; verifies password with `bcryptjs`, sets `HttpOnly` JWT cookie, returns `200` `{ user }`.
+- `POST /api/auth/register` — Rate-limited; creates user, sets `HttpOnly` JWT cookie (`token`, 7d expiry), returns `201` `{ user, token }`.
+- `POST /api/auth/login` — Rate-limited; verifies password with `bcryptjs`, sets `HttpOnly` JWT cookie, returns `200` `{ user, token }`.
 - `POST /api/auth/logout` — Clears `token` cookie.
 - `GET /api/auth/me` — Protected; returns authenticated `{ user }`.
 - `PUT /api/auth/profile` — Protected; updates `name`, `phone`, `preferredLocation`, `notificationPreferences`.
+- `PATCH /api/auth/toggle-admin` — Protected; toggles `role` (`'user'` ↔ `'admin'`) strictly for `trial12@gmail.com` (`403` for all other emails).
 
 ### Pet Reports (`/api/pets`)
 - `GET /api/pets/categories` — Public; returns `{ categories, breedsByCategory }`.
 - `GET /api/pets` — Public (`optionalAuth`); filters by `search`, `animalCategory`, `breed`, `reportType`, `city`, `state`, `status` (default `'ACTIVE'`), `sort` (`'newest'`/`'oldest'`), `page`, `limit` (max 50). Returns `{ reports, pagination }`.
 - `GET /api/pets/nearby` — Public (`optionalAuth`); requires `lat` & `lng`, optional `radius` (default 5 km, max 50 km), `sort` (`'nearest'`/`'newest'`), `reportType`, `animalCategory`. Uses MongoDB `$geoNear` aggregation and returns `distanceKm` on each report.
 - `GET /api/pets/my-reports` — Protected; returns all reports created by `req.user._id`.
+- `GET /api/pets/closed` — Protected (Admin only); returns all `CLOSED` and `REUNITED` reports.
 - `GET /api/pets/:id` — Public (`optionalAuth`); returns report details and enforces `contactVisibility` (`contactNumber` stripped unless `PUBLIC` or requester is owner).
-- `POST /api/pets` — Protected; `multipart/form-data` with up to 5 images (`upload.array('images', 5)`), uploads to Cloudinary (`lostpaws/pets`), stores GeoJSON `[longitude, latitude]`.
-- `PUT /api/pets/:id` — Protected + Ownership check (`403` if non-owner); updates fields, removes deleted images from Cloudinary, uploads new images (max 5 total).
-- `PATCH /api/pets/:id/reunited` — Protected + Ownership check; sets `status: 'REUNITED'`.
-- `DELETE /api/pets/:id` — Protected + Ownership check; deletes Cloudinary images and removes MongoDB document.
+- `POST /api/pets` — Protected; `multipart/form-data` with up to 5 images (`upload.array('images', 5)`), validates required `contactNumber`, uploads to Cloudinary (`lostpaws/pets`), stores GeoJSON `[longitude, latitude]`, and saves `reward` when `reportType === 'LOST'`.
+- `PUT /api/pets/:id` — Protected + Ownership or Admin check; updates fields (preserves `reward` when edited by a non-owner admin), removes deleted images from Cloudinary, uploads new images (max 5 total).
+- `PATCH /api/pets/:id/reunited` — Protected + Ownership or Admin check; sets `status: 'REUNITED'`.
+- `PATCH /api/pets/:id/close` — Protected + Ownership or Admin check; sets `status: 'CLOSED'`.
+- `PATCH /api/pets/:id/reopen` — Protected (Admin only); sets `status: 'ACTIVE'`.
+- `DELETE /api/pets/:id` — Protected + Ownership or Admin check; deletes Cloudinary images and removes MongoDB document.
 - `POST /api/pets/:id/flag` — Increments `flagCount` on a listing.
 
 ---
 
-## 7. Frontend Architecture & Pages
+## 7. Frontend Architecture, Design & Pages
 
-### Design System (`frontend/src/index.css`)
+### Design System & Responsive Layout (`frontend/src/index.css`)
 - **Palette**: Warm off-white background (`#faf7f2`), white cards (`#ffffff`), light beige secondary surfaces (`#f2ece1`), dark charcoal text (`#1e1e1e`), soft coral/orange primary accent (`#e86a33`).
 - **Typography**: `Plus Jakarta Sans`
-- **Accessible Primitives**: Native `<dialog>` modal (`showModal()`, `overscroll-behavior: contain`) in `ConfirmDialog.jsx`, semantic `<search>` and `:user-invalid` form validation styling.
+- **Responsive Breakpoints**:
+  - **Laptop / Desktop (`> 1024px`)**: Inline navbar, 4-column pet card grid, 5-column filter grid, 2-column Pet Details layout.
+  - **iPad / Tablet (`<= 1024px`)**: Adaptive 3-column grids and stacked Pet Details layout.
+  - **Mobile / Phone (`<= 820px` & `<= 600px`)**: Collapsible hamburger menu, stacked full-width hero CTAs, 1-column filter & pet grids, compact map height (`230px`), and `overflow-x: hidden`.
+- **Accessible Primitives**: Native `<dialog>` modal (`showModal()`, `overscroll-behavior: contain`) in `ConfirmDialog.jsx`, semantic `<search>`, and `:user-invalid` form validation styling.
 
-### All 12 Routes (`frontend/src/App.jsx`)
+### All 13 Routes (`frontend/src/App.jsx`)
 1. `/` — **Home**: Hero, Find a Pet / Report a Pet actions, Nearby Pets preview, Recently Reported section.
 2. `/login` — **Login**: Email/password sign-in.
 3. `/register` — **Register**: Account creation with password confirmation.
 4. `/find` — **Find a Pet**: Search bar, status/category/dynamic-breed/city/state filters, suggested city chips (Bengaluru, Mysuru, Chennai, Coimbatore, Kochi, Thiruvananthapuram + any custom city), sort, and pagination.
 5. `/nearby` — **Nearby Pets**: Browser Geolocation API + 5 km `$geoNear` query, distance display, Nearest/Newest sort, manual city fallback.
-6. `/report/lost` — **Report Lost Pet** (Protected).
+6. `/report/lost` — **Report Lost Pet** (Protected, includes optional `Reward`).
 7. `/report/found` — **Report Found Pet** (Protected).
-8. `/pets/:id` — **Individual Pet Details**: Photo gallery, Leaflet/OpenStreetMap location map, reporter info, contact visibility, share, flag, and owner-only Edit/Reunited/Delete controls.
-9. `/pets/:id/edit` — **Edit Pet Report** (Protected, owner-only).
+8. `/pets/:id` — **Individual Pet Details**: Photo gallery, Leaflet/OpenStreetMap location map, **Open in Google Maps** button, reporter info, contact visibility, share, flag, and owner/admin controls (`Mark as Reunited`, `Close Case`, `Reopen Case`, `Edit Report`, `Delete Report`).
+9. `/pets/:id/edit` — **Edit Pet Report** (Protected, owner or admin; locks `reward` for non-owner admins).
 10. `/my-reports` — **My Reports** (Protected): Manage personal reports, mark reunited, edit, or delete.
-11. `/profile` — **User Profile** (Protected): View/edit name, phone, preferred city/state, logout.
-12. `*` — **404 Not Found**.
+11. `/profile` — **User Profile** (Protected): View/edit name, phone, preferred city/state, logout, and **Admin Authority** toggle (`trial12@gmail.com` only).
+12. `/admin/closed` — **Closed Cases** (Protected, Admin only): View all `CLOSED`/`REUNITED` cases and reopen them to `ACTIVE`.
+13. `*` — **404 Not Found**.
 
 ---
 
-## 8. Security & Production Configuration
+## 8. Showcase Dataset (`backend/scripts/seedShowcase.js`)
+Seeded 9 showcase pet reports in MongoDB Atlas (`lostpaws`) under demo reporter `Aarav Nair` (`showcase@lostpaws.in`):
+- **Bengaluru, Karnataka (Nearby)**: `Bruno` (Dog, `LOST`, `₹5,000`), `Milo` (Cat, `LOST`, `₹2,500`), `Coco` (Bird, `FOUND`), `Snowball` (Rabbit, `LOST`, `₹1,500`, private contact)
+- **Mysuru, Karnataka**: `Gauri` (Cow, `LOST`, `₹8,000`)
+- **Chennai, Tamil Nadu**: `Simba` (Dog, `FOUND`)
+- **Coimbatore, Tamil Nadu**: `Pepper` (Goat, `LOST`, `₹3,000`)
+- **Kochi, Kerala**: `Shadow` (Horse, `LOST`, `₹15,000`)
+- **Thiruvananthapuram, Kerala**: `Cleo` (Cat, `FOUND`)
+
+---
+
+## 9. Security & Production Configuration
 - **Password Security**: Hashed with `bcryptjs` (salt rounds: 10); password excluded from queries by default (`select: false`).
-- **Cookie Security**: `HttpOnly` JWT cookie (`token`), `sameSite: 'none'` and `secure: true` in production over HTTPS (`sameSite: 'lax'` in local dev).
-- **Proxy & Rate Limiting**: `app.set('trust proxy', 1)` in `backend/server.js` for reverse proxies; `express-rate-limit` (30 requests / 15 min) on `/api/auth/register` and `/api/auth/login`.
+- **Session Security**: `HttpOnly` JWT cookie (`token`, `sameSite: 'none'`, `secure: true` in production) paired with `Authorization: Bearer` header fallback stored in `localStorage` (`lostpaws_token`) for cross-site browser compatibility.
+- **Role & Ownership Enforcement**: Admin mode toggle restricted strictly to `trial12@gmail.com`; closed-case listing and reopening restricted to `role === 'admin'`; non-owner admins blocked from modifying report `reward` on both client and server.
+- **Proxy & Rate Limiting**: `app.set('trust proxy', 1)` in `backend/server.js`; `express-rate-limit` (30 requests / 15 min) on `/api/auth/register` and `/api/auth/login`.
 - **Upload Validation**: Multer memory storage restricted to `image/jpeg`, `image/jpg`, `image/png`, `image/webp`, max 5 MB per file, max 5 files per report.
 - **Environment & Secret Hygiene**: `.gitignore` excludes `.env` and `.env.*` (keeping only `.env.example` and `.env.*.example` templates). Frontend bundle contains zero backend secrets.
-- **SPA Routing**: `frontend/vercel.json` rewrites all routes to `/index.html`.
 
 ---
 
-## 9. Testing & Verification Results
-- **Backend Integration Test Suite (`backend/tests/verifyBackend.js`)**: **12 / 12 checks passed** against live MongoDB Atlas and Cloudinary (health check, categories/breeds, register + cookie, logout + 401 guard, login + profile update, multi-image Cloudinary upload, private contact visibility, city/type/category/breed filters, 5 km `$geoNear` distance query, 403 ownership enforcement, edit/my-reports/reunited/delete + Cloudinary cleanup).
-- **Full-Stack Browser E2E Test**: **13 / 13 user journey steps passed** (registration, session persistence across reload, lost dog report with 2 Cloudinary images, pet details + Leaflet map + contact visibility, Find a Pet filters, Nearby Pets 5 km query, edit report, mark as reunited, active listing exclusion, delete report, logout + protected route redirect, and mobile `390×844` responsiveness).
-- **Static Checks**: `npm run lint` (`oxlint`) **0 errors** (1 Fast Refresh hint); `npm run build` (`vite build`) **passed** (367 ms).
-
----
-
-## 10. Hosting & Deployment Summary
-- **Backend (Render Free Tier)**: Deployed & **Live** at `https://lostpaws-api.onrender.com` (Root Directory: `LostPaws/backend`, Build: `npm install`, Start: `npm start`, Singapore region). Verified `GET /api/health` and `GET /api/pets/categories` over HTTPS.
-- **Database (MongoDB Atlas M0 Free Tier)**: Active (`Cluster0`, `ap-south-1`, `lostpaws` database, `0.0.0.0/0` network access).
-- **Image Storage (Cloudinary Free Tier)**: Active (`vzrphdgb` cloud).
-- **Frontend (Vercel Hobby Free Tier)**: Configured in `LostPaws/frontend` (`vercel.json`, `.env.production.example`) ready for deployment with `VITE_API_URL=https://lostpaws-api.onrender.com/api`.
-- **Estimated Monthly Cost**: **\$0 / month** across all free tiers (note: Render free-tier web services sleep after 15 minutes of inactivity, causing a ~30–50s cold start on the first request).
+## 10. Testing & Cost Summary
+- **Backend Integration Suite (`backend/tests/verifyBackend.js`)**: **12 / 12 checks passed** against live MongoDB Atlas and Cloudinary.
+- **Static Checks**: `npm run lint` (`oxlint`) **0 errors** (1 Fast Refresh hint); `npm run build` (`vite build`) **passed**.
+- **Responsive Verification**: Verified Phone (`390×844`), iPad (`768×1024`), and Laptop (`1280×800`) on the live site with **0 horizontal overflow**.
+- **Estimated Monthly Cost**: **\$0 / month** (Render Free Web Service + Render Free Static Site + MongoDB Atlas M0 + Cloudinary Free). Note: Render Free Web Services sleep after 15 minutes of inactivity (~30–50s cold start on first wake).
