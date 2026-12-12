@@ -4,7 +4,7 @@ export const API_BASE =
         ? ""
         : window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
         ? "http://localhost:5002"
-        : "");
+        : "https://server-zeta-green.vercel.app");
 
 // Local browser-storage fallback used only when deployed without a remote API_BASE
 function localApiFallback(path, options = {}) {
@@ -188,15 +188,5 @@ function localApiFallback(path, options = {}) {
 }
 
 export async function apiRequest(path, options = {}) {
-    const hasBackend =
-        Boolean(import.meta.env.VITE_API_URL) ||
-        window.location.port === "5002" ||
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1";
-
-    if (!hasBackend) {
-        return localApiFallback(path, options);
-    }
-
     return fetch(`${API_BASE}${path}`, options);
 }
