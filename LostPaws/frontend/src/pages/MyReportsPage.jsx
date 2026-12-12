@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle, Edit, PlusCircle, Trash2 } from 'lucide-react';
 import { apiFetch } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function MyReportsPage() {
+  const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -12,6 +14,7 @@ export default function MyReportsPage() {
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
+    if (!user?._id) return;
     let active = true;
     apiFetch('/pets/my-reports')
       .then((data) => {
@@ -26,7 +29,7 @@ export default function MyReportsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?._id]);
 
   const handleMarkReunited = async (id) => {
     setBusyId(id);

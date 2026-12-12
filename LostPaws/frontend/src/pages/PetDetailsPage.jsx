@@ -26,7 +26,6 @@ export default function PetDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [showContact, setShowContact] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
 
@@ -303,17 +302,8 @@ export default function PetDetailsPage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1rem' }}>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => setShowContact((v) => !v)}
-            >
-              <Phone size={15} />
-              <span>Contact Reporter</span>
-            </button>
-
             {hasPublicPhone && (
-              <a href={`tel:${report.contactNumber}`} className="btn btn-secondary btn-sm">
+              <a href={`tel:${report.contactNumber}`} className="btn btn-primary btn-sm">
                 <Phone size={15} />
                 <span>Call {report.contactNumber}</span>
               </a>
@@ -332,18 +322,10 @@ export default function PetDetailsPage() {
             )}
           </div>
 
-          {showContact && (
-            <div className="alert" style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)' }}>
-              {hasPublicPhone ? (
-                <span>
-                  Reporter phone: <strong>{report.contactNumber}</strong>
-                </span>
-              ) : (
-                <span>
-                  The reporter chose to keep their phone number private.
-                </span>
-              )}
-            </div>
+          {!hasPublicPhone && (
+            <p style={{ margin: '0 0 1rem', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              Reporter&apos;s phone number is private.
+            </p>
           )}
 
           {canManage && (
