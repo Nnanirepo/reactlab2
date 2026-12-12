@@ -26,6 +26,30 @@ app.use((req, res, next) => {
     next();
 });
 
+// Ensure MongoDB connection in serverless environments (Vercel)
+app.use(async (req, res, next) => {
+    if (mongoose.connection.readyState === 1) {
+        return next();
+    }
+    const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+    if (uri && !uri.includes("<username>") && !uri.includes("<password>")) {
+        try {
+            await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+            return next();
+        } catch (err) {
+            return res.status(503).json({
+                message: `Database connection failed: ${err.message}`
+            });
+        }
+    }
+    if (process.env.VERCEL) {
+        return res.status(503).json({
+            message: "MONGO_URI environment variable is not configured on Vercel."
+        });
+    }
+    return next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/contact", contactRoutes);
@@ -106,4 +130,8 @@ const startServer = async () => {
     });
 };
 
-startServer();
+if (!process.env.VERCEL) {
+    startServer();
+}
+
+module.exports = app;
